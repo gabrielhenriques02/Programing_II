@@ -61,15 +61,17 @@ void AdicionaProdutoEstabelecimento(tEstabelecimento *estabelecimento, tProduto 
  * @param estabelecimento Um ponteiro para o estabelecimento a ser lido.
  */
 void LeEstabelecimento(tEstabelecimento *estabelecimento) {
+    scanf("%s\n", estabelecimento->nomeEstab);
     FILE *arq = fopen(estabelecimento->nomeEstab, "rb");
     fread(&estabelecimento->totalProdutos, 1, 4, arq);
     
     for (int i = 0; i < estabelecimento->totalProdutos; i++) {
         tProduto *p = LeProduto(arq);
-        estabelecimento->totalVendido += GetPrecoProduto(p)*GetQuantidadeVendidaProduto(p); //isso aqui da pra fazer na main...
+        estabelecimento->totalVendido += GetPrecoProduto(p)*GetQuantidadeVendidaProduto(p);
         AdicionaProdutoEstabelecimento(estabelecimento, p);
         //como calcular o percentual vendido por cada produto? da pra fazer isso na main né... 
     }
+    fclose(arq);
 
 }
 
@@ -78,7 +80,9 @@ void LeEstabelecimento(tEstabelecimento *estabelecimento) {
  * @param estabelecimento Um ponteiro para o estabelecimento.
  * @return O valor total de produtos vendidos.
 */
-float GetValorTotalVendidoEstabelecimento(tEstabelecimento *estabelecimento);
+float GetValorTotalVendidoEstabelecimento(tEstabelecimento *estabelecimento) {
+    return estabelecimento->totalVendido;
+}
 
 /**
  * @brief Função para imprimir na tela um relatório de um estabelecimento, contendo o valor total vendido e a porcentagem de cada produto relativo ao total vendido.
@@ -88,4 +92,12 @@ float GetValorTotalVendidoEstabelecimento(tEstabelecimento *estabelecimento);
  * Codigo;Nome;R$ Preco;Quantidade vendida;Porcentagem% (porcentagem com duas casas decimais).
  * @param estabelecimento Um ponteiro para o estabelecimento.
 */
-void ImprimeRelatorioEstabelecimento(tEstabelecimento *estabelecimento);
+void ImprimeRelatorioEstabelecimento(tEstabelecimento *estabelecimento) {
+    printf("Valor total vendido: R$ %.2f\n", estabelecimento->totalVendido);
+    printf("Produtos vendidos:\n");
+    printf("Codigo;Nome;Preco;Quantidade vendida;Porcentagem\n");
+    for (int i = 0; i < estabelecimento->totalProdutos; i++) {
+        ImprimeProduto(estabelecimento->produtos[i]);
+        printf(";%.2f%%\n", 100*GetQuantidadeVendidaProduto(estabelecimento->produtos[i])*GetPrecoProduto(estabelecimento->produtos[i])/estabelecimento->totalVendido);
+    }
+}
