@@ -58,3 +58,6 @@ modules.order
 Module.symvers
 Mkfile.old
 dkms.conf
+
+# Windows metadata (WSL)
+*:Zone.Identifier
