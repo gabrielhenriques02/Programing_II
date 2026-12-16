@@ -10,6 +10,8 @@ struct Estacao {
     char aberta24h;
     Carregador **carregadores;
     int qtdCarregadores;
+    int faturamento;
+    int energia;
 };
 
 /**
@@ -31,6 +33,9 @@ Estacao *criaEstacao(char *nome, char *codigo, char *cidade, char aberta24h) {
     e->aberta24h = aberta24h;
     e->carregadores = NULL;
     e->qtdCarregadores = 0;
+    e->faturamento = 0;
+    e->energia = 0;
+    return e;
 }
 
 /**
@@ -55,7 +60,7 @@ Estacao *lerEstacao() {
     scanf("%[^\n]\n", codigo);
     scanf("%[^\n]\n", cidade);
     scanf("%c\n", &aberta24h);
-    Carregador *c = criaEstacao(nome, codigo, cidade, aberta24h);
+    Estacao *c = criaEstacao(nome, codigo, cidade, aberta24h);
     return c;
 }
 
@@ -165,14 +170,32 @@ int qtdRecargasCompletasEstacao(Estacao *e) {
  * @param e  Ponteiro para a Estação a consultar (não-nulo).
  * @return   Soma total de energia considerando todos os carregadores da estação (>= 0). 
  */
-int calculaEnergiaEstacao(Estacao *e);
+int calculaEnergiaEstacao(Estacao *e) {
+    //int totalEnergia = 0;
+    e->energia = 0;
+
+    for (int i = 0; i < e->qtdCarregadores; i++) {
+        e->energia += obtemEnergiaCarregador(e->carregadores[i]);
+    }
+
+    return e->energia;
+}
 
 /**
  * Soma o faturamento (R$) de todos os carregadores da estação.
  * @param e  Ponteiro para a Estação a consultar (não-nulo).
  * @return   Soma total de faturamento considerando todos os carregadores da estação (>= 0). 
  */
-int calculaFaturamentoEstacao(Estacao *e);
+int calculaFaturamentoEstacao(Estacao *e) {
+    //int totalFaturamento;
+    e->faturamento = 0;
+
+    for (int i = 0; i < e->qtdCarregadores; i++) {
+        e->faturamento += obtemFaturamentoCarregador(e->carregadores[i]);
+    }
+
+    return e->faturamento;
+}
 
 /**
  * Imprime o bloco de faturamento da estação no relatório COMPLETO
@@ -186,11 +209,26 @@ int calculaFaturamentoEstacao(Estacao *e);
  *
  * @param e  Ponteiro para a Estação a imprimir (não-nulo). 
  */
-void imprimeFaturamentoEstacao(Estacao *e);
+void imprimeFaturamentoEstacao(Estacao *e) {
+    if (e->qtdCarregadores > 0) {
+        printf("- %s: R$ %d\n", e->nome, calculaFaturamentoEstacao(e));
+        for (int i = 0; i < e->qtdCarregadores; i++) {
+                    
+            imprimeFaturamentoCarregador(e->carregadores[i]);  
+        }
+        printf("\n");
+    }
+}
 
 /**
  * Libera toda a memória da estação, incluindo todos os carregadores adicionados a ela.
  * 
  * @param e  Ponteiro para a Estação a liberar
  */
-void liberaEstacao(Estacao *e);
+void liberaEstacao(Estacao *e) {
+    for (int i = 0; i < e->qtdCarregadores; i++) {
+        liberaCarregador(e->carregadores[i]);
+    }
+    free(e->carregadores);
+    free(e);
+}
