@@ -6,6 +6,7 @@ typedef struct item tItem;
 typedef void (*func_ptr_executa)(void *);
 typedef void (*func_ptr_destroi)(void *);
 tItem* criaItem(int prioridade, void *tarefa, void (*executa)(void*), void (*destroi)(void*));
+int comparaPrioridade(const void *item1, const void *item2);
 
 struct agendatarefas {
     tItem **tarefas;
@@ -40,7 +41,15 @@ tAgendaTarefas* CriaAgendaDeTarefas(int numElem) {
  *
  * @param tar - A agenda que terá seu conteúdo liberado/destruído
  */
-void DestroiAgendaDeTarefas(tAgendaTarefas* tar);
+void DestroiAgendaDeTarefas(tAgendaTarefas* tar) {
+    for (int i = 0; i < tar->numElem; i++) {
+        tar->tarefas[i]->destroi(tar->tarefas[i]->tarefa);
+        free(tar->tarefas[i]);
+    }
+    free(tar->tarefas);
+    free(tar);
+    
+}
 
 /**
  * @brief Cadastra uma tarefa em um agendador de tarefas
@@ -65,7 +74,10 @@ void CadastraTarefaNaAgenda(tAgendaTarefas* tar, int prioridade, void *tarefa, v
  *
  */
 void ExecutarTarefasDaAgenda(tAgendaTarefas* tar) {
-    
+    qsort(tar->tarefas, tar->numElem, sizeof(tItem *), comparaPrioridade);
+    for (int i = 0; i < tar->numElem; i++) {
+        tar->tarefas[i]->executa(tar->tarefas[i]->tarefa);
+    }
 }
 
 tItem* criaItem(int prioridade, void *tarefa, void (*executa)(void*), void (*destroi)(void*)) {
@@ -75,4 +87,10 @@ tItem* criaItem(int prioridade, void *tarefa, void (*executa)(void*), void (*des
     i->executa = executa;
     i->destroi = destroi;
     return i;
+}
+
+int comparaPrioridade(const void *item1, const void *item2) {
+    tItem *i1 = *(tItem **) item1;
+    tItem *i2 = *(tItem **) item2;
+    return i2->prioridade - i1->prioridade;
 }
